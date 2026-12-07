@@ -52,7 +52,7 @@ VM lifecycle management. Source: `commands/vm.py`
 |------------|-------------|
 | `list` | List all VMs |
 | `get` | Get VM by ID or name |
-| `create` | Create VM (flags or `-f template.vrg.yaml`) |
+| `create` | Create VM from flags or `-f template.vrg.yaml` (`--dry-run` previews only) |
 | `update` | Update VM attributes |
 | `delete` | Delete a VM |
 | `start` | Power on a VM |
