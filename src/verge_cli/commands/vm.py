@@ -197,14 +197,15 @@ def vm_create(
     a minimal VM with no drives or NICs — attach those afterwards with
     `vrg vm drive create` / `vrg vm nic create`. Template-based creation
     provisions drives, NICs, and devices in one operation; `--set` overrides
-    individual values and `--dry-run` prints the plan without touching the
-    cluster.
+    individual values. `--dry-run` prints the plan for either form and does
+    not create resources.
 
     **Examples:**
 
         # Inline
         vrg vm create --name web-03 --ram 4096 --cpu 4
         vrg vm create --name dev-01 --ram 2048 --cpu 2 --os linux
+        vrg vm create --name web-03 --ram 4096 --cpu 4 --dry-run
 
         # From template
         vrg vm create -f web-server.vrg.yaml
@@ -217,7 +218,7 @@ def vm_create(
         if not name:
             typer.echo("Error: --name is required for inline creation.", err=True)
             raise typer.Exit(2)
-        _create_inline(ctx, name, ram, cpu, description, os_family)
+        _create_inline(ctx, name, ram, cpu, description, os_family, dry_run=dry_run)
 
 
 def _create_inline(
@@ -227,8 +228,26 @@ def _create_inline(
     cpu: int,
     description: str,
     os_family: str,
+    dry_run: bool = False,
 ) -> None:
-    """Original inline VM creation."""
+    """Create a VM from CLI flags, or print the plan when dry_run is set."""
+    if dry_run:
+        from verge_cli.template.builder import build_dry_run
+
+        vm_config: dict[str, Any] = {
+            "name": name,
+            "ram": ram,
+            "cpu_cores": cpu,
+            "os_family": os_family,
+        }
+        if description:
+            vm_config["description"] = description
+
+        typer.echo("Dry run — no resources will be created.\n")
+        typer.echo(build_dry_run(vm_config))
+        typer.echo("")
+        return
+
     vctx = get_context(ctx)
     vm_obj = vctx.client.vms.create(
         name=name,

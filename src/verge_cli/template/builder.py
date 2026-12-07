@@ -248,6 +248,21 @@ def _build_device_kwargs(config: dict[str, Any]) -> dict[str, Any]:
     return kwargs
 
 
+def _format_dry_run_ram(ram: object) -> str:
+    """Render RAM for dry-run output. Integers are megabytes."""
+    if isinstance(ram, int) and not isinstance(ram, bool):
+        return f"{ram} MB"
+    return str(ram)
+
+
+def _format_dry_run_machine_type(machine_type: object) -> str:
+    """Render a machine type using the template name when one is known."""
+    text = str(machine_type).strip()
+    if text == "pc-q35-10.0":
+        return "q35"
+    return text
+
+
 def build_dry_run(vm_config: dict[str, Any]) -> str:
     """Build a human-readable dry-run summary for a VM config.
 
@@ -261,8 +276,8 @@ def build_dry_run(vm_config: dict[str, Any]) -> str:
     name = vm_config.get("name", "unnamed")
     os_fam = vm_config.get("os_family", "?")
     cores = vm_config.get("cpu_cores", 1)
-    ram = vm_config.get("ram", "1GB")
-    mt = vm_config.get("machine_type", "q35")
+    ram = _format_dry_run_ram(vm_config.get("ram", "1GB"))
+    mt = _format_dry_run_machine_type(vm_config.get("machine_type", "q35"))
 
     lines.append(f"VM: {name} ({os_fam}, {cores} cores, {ram} RAM, {mt})")
 

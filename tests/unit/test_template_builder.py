@@ -180,5 +180,23 @@ class TestBuildDryRun:
         output = build_dry_run(config)
 
         assert "test-vm" in output
+        assert "4096 MB RAM, q35" in output
         assert "OS Disk" in output
         assert "DMZ Internal" in output
+
+    def test_dry_run_ram_unit_and_readable_machine_type(self):
+        output = build_dry_run(
+            {
+                "name": "typed-vm",
+                "os_family": "linux",
+                "ram": 1536,
+                "cpu_cores": 1,
+                "machine_type": "pc-q35-10.0",
+            }
+        )
+
+        assert "1536 MB RAM, q35" in output
+        assert "pc-q35-10.0" not in output
+
+        pc_output = build_dry_run({"name": "legacy-vm", "ram": 512, "machine_type": "pc"})
+        assert "512 MB RAM, pc" in pc_output
